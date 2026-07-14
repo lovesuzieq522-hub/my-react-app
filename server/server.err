@@ -1,0 +1,5 @@
+(node:37776) [MONGOOSE] Warning: mongoose: Duplicate schema index on {"username":1} for model "User". This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37776) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[video] failed The.Originals.S05E10.2018.Netflix.WEB-DL.1080p.dytt.com.mkv: ffmpeg exited with code 4294967274: Conversion failed!
+

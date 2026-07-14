@@ -1,0 +1,11 @@
+{
+  "name": "rn-node-home-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "mobile": "npm --prefix apps/mobile start",
+    "server": "npm --prefix server run dev",
+    "install:all": "npm install && npm --prefix apps/mobile install && npm --prefix server install"
+  }
+}
+
