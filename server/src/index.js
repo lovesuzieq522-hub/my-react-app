@@ -75,6 +75,7 @@ app.use(
     // HLS 切片必须支持 range 之外还要禁止缓存被中间层搞乱
     etag: true,
     setHeaders(res, filePath) {
+      res.setHeader("Access-Control-Allow-Origin", "*");
       if (filePath.endsWith(".m3u8")) {
         res.setHeader("Cache-Control", "no-cache");
       } else if (filePath.endsWith(".ts") || filePath.endsWith(".jpg")) {

@@ -51,7 +51,7 @@ export function setRefreshTokenCookie(res, token) {
     httpOnly: true,
     secure: env.cookieSecure,
     sameSite: env.cookieSecure ? "none" : "lax",
-    path: "/api/auth",
+    path: "/",
     maxAge: env.refreshTokenDays * 24 * 60 * 60 * 1000
   });
 }
@@ -61,6 +61,6 @@ export function clearRefreshTokenCookie(res) {
     httpOnly: true,
     secure: env.cookieSecure,
     sameSite: env.cookieSecure ? "none" : "lax",
-    path: "/api/auth"
+    path: "/"
   });
 }

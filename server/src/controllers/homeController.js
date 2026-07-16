@@ -18,6 +18,14 @@ const defaultEntries = [
     type: "system"
   },
   {
+    id: "videos",
+    title: "视频中心",
+    description: "浏览、搜索并播放 media/videos 中的视频。",
+    icon: "play-circle-outline",
+    color: "#7c3aed",
+    type: "system"
+  },
+  {
     id: "upload",
     title: "上传模块",
     description: "新增项目名称并从图标库中选择图标。",

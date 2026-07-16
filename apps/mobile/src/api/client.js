@@ -1,6 +1,7 @@
 import axios from "axios";
 import { API_BASE_URL } from "../config/apiConfig";
-import { clearAccessToken, getAccessToken, setAccessToken } from "./tokenStore";
+import { clearAuthSession } from "./authSession";
+import { getAccessToken, setAccessToken } from "./tokenStore";
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -44,7 +45,7 @@ api.interceptors.response.use(
       originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
       return api(originalRequest);
     } catch (refreshError) {
-      clearAccessToken();
+      clearAuthSession();
       return Promise.reject(refreshError);
     } finally {
       refreshPromise = null;

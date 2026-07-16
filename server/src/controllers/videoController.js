@@ -84,5 +84,8 @@ function toClient(video, { withHls = false } = {}) {
   if (withHls && video.hlsPath) {
     base.hlsUrl = `/media/${video.hlsPath}`;
   }
+  if (video.filename) {
+    base.fallbackUrl = `/media/videos/${encodeURIComponent(video.filename)}`;
+  }
   return base;
 }

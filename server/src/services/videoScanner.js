@@ -47,49 +47,71 @@ function makeThumbnail(inputPath, outputPath) {
   });
 }
 
-function transcodeToHls(inputPath, outputDir, segmentSeconds, useCopy = true) {
-  return new Promise((resolve, reject) => {
-    ensureDir(outputDir).then(() => {
-      const masterPath = path.join(outputDir, "master.m3u8");
-      const outputOptions = useCopy
-        ? [
-            "-codec: copy",
-            "-start_number 0",
-            `-hls_time ${segmentSeconds}`,
-            "-hls_list_size 0",
-            "-f hls"
-          ]
-        : [
-            "-c:v libx264",
-            "-c:a aac",
-            "-start_number 0",
-            `-hls_time ${segmentSeconds}`,
-            "-hls_list_size 0",
-            "-f hls"
-          ];
+async function clearDir(dir) {
+  const entries = await fs.readdir(dir).catch(() => []);
+  await Promise.all(
+    entries.map((name) => fs.unlink(path.join(dir, name)).catch(() => undefined))
+  );
+}
 
-      ffmpeg(inputPath)
-        .outputOptions(outputOptions)
-        .output(masterPath)
-        .on("end", () => resolve(masterPath))
-        .on("error", async (err) => {
-          if (useCopy) {
-            try {
-              const retriedPath = await transcodeToHls(
-                inputPath,
-                outputDir,
-                segmentSeconds,
-                false
-              );
-              return resolve(retriedPath);
-            } catch (retryErr) {
-              return reject(retryErr);
-            }
+async function hasValidHls(outputDir) {
+  try {
+    const entries = await fs.readdir(outputDir);
+    const tsFiles = new Set(entries.filter((name) => name.endsWith(".ts")));
+    if (tsFiles.size === 0) return false;
+
+    const playlist = await fs.readFile(path.join(outputDir, "master.m3u8"), "utf8");
+    const referenced = [...playlist.matchAll(/^([^#\r\n]+\.ts)\s*$/gm)].map((match) =>
+      match[1].trim()
+    );
+    if (referenced.length === 0) return false;
+
+    return referenced.every((name) => tsFiles.has(name));
+  } catch {
+    return false;
+  }
+}
+
+function isLegacyCopyHls(entries) {
+  return entries.some((name) => /^master\d+\.ts$/.test(name));
+}
+
+function transcodeToHls(inputPath, outputDir, segmentSeconds) {
+  return new Promise((resolve, reject) => {
+    const masterPath = path.join(outputDir, "master.m3u8");
+    const segmentPattern = path.join(outputDir, "seg_%03d.ts");
+
+    ffmpeg(inputPath)
+      .outputOptions([
+        "-c:v libx264",
+        "-profile:v main",
+        "-level 4.0",
+        "-pix_fmt yuv420p",
+        "-c:a aac",
+        "-b:a 128k",
+        "-ac 2",
+        "-movflags +faststart",
+        "-start_number 0",
+        `-hls_time ${segmentSeconds}`,
+        "-hls_list_size 0",
+        "-hls_segment_filename",
+        segmentPattern,
+        "-f hls"
+      ])
+      .output(masterPath)
+      .on("end", async () => {
+        try {
+          const valid = await hasValidHls(outputDir);
+          if (!valid) {
+            return reject(new Error("HLS transcode produced invalid playlist"));
           }
-          reject(err);
-        })
-        .run();
-    }, reject);
+          resolve(masterPath);
+        } catch (error) {
+          reject(error);
+        }
+      })
+      .on("error", (err) => reject(err))
+      .run();
   });
 }
 
@@ -120,7 +142,19 @@ async function processOne(filename, ownerId) {
   const thumbAbs = path.join(env.mediaRoot, "thumbs", `${videoId}.jpg`);
 
   await ensureDir(hlsDir);
-  const masterPath = await transcodeToHls(absInput, hlsDir, env.hlsSegmentSeconds);
+
+  const existingEntries = await fs.readdir(hlsDir).catch(() => []);
+  const shouldTranscode =
+    !existing?.hlsPath ||
+    !(await hasValidHls(hlsDir)) ||
+    isLegacyCopyHls(existingEntries);
+
+  if (shouldTranscode) {
+    await clearDir(hlsDir);
+    await transcodeToHls(absInput, hlsDir, env.hlsSegmentSeconds);
+  }
+
+  const masterPath = path.join(hlsDir, "master.m3u8");
   // 缩略图失败也不阻塞主流程
   try {
     await makeThumbnail(absInput, thumbAbs);

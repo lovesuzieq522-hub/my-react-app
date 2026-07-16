@@ -4,7 +4,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import AuthScreen from "./src/components/AuthScreen";
 import HomeScreen from "./src/screens/HomeScreen";
-import { refreshSession } from "./src/api/authApi";
+import { fetchCurrentUser, refreshSession } from "./src/api/authApi";
+import { loadAuthSession, persistAuthSession } from "./src/api/authSession";
+import { getAccessToken } from "./src/api/tokenStore";
 import { colors } from "./src/theme/colors";
 
 export default function App() {
@@ -12,11 +14,30 @@ export default function App() {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    // App 打开时尝试用 HttpOnly Cookie 中的 Refresh Token 静默换新 Access Token。
-    refreshSession()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setBooting(false));
+    async function boot() {
+      try {
+        const refreshedUser = await refreshSession();
+        setUser(refreshedUser);
+        return;
+      } catch {
+        const stored = loadAuthSession();
+        if (!stored?.accessToken) return;
+
+        try {
+          const currentUser = await fetchCurrentUser();
+          setUser(currentUser);
+          persistAuthSession({ accessToken: getAccessToken(), user: currentUser });
+        } catch {
+          if (stored.user) {
+            setUser(stored.user);
+          }
+        }
+      } finally {
+        setBooting(false);
+      }
+    }
+
+    boot();
   }, []);
 
   if (booting) {

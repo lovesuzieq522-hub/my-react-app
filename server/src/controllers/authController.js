@@ -175,7 +175,6 @@ export async function register(req, res, next) {
 }
 
 export async function login(req, res, next) {
-  debugger;
   try {
     // 登录支持三种凭证:邮箱 / 手机号 / 用户名,自动识别
     const loginKey = String(
@@ -297,6 +296,23 @@ export async function refresh(req, res, next) {
         accessToken,
         user: userPayload(storedToken.user),
       },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function me(req, res, next) {
+  try {
+    const user = await User.findById(req.user.sub);
+    if (!user) {
+      return res.status(401).json({ code: 401, message: "登录已过期,请重新登录" });
+    }
+
+    return res.json({
+      code: 0,
+      message: "success",
+      data: userPayload(user)
     });
   } catch (error) {
     return next(error);

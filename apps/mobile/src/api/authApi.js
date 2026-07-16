@@ -1,8 +1,8 @@
 ﻿import { api } from "./client";
-import { clearAccessToken, setAccessToken } from "./tokenStore";
+import { clearAuthSession, persistAuthSession } from "./authSession";
 
 function saveAuthPayload(payload) {
-  setAccessToken(payload.accessToken);
+  persistAuthSession(payload);
   return payload.user;
 }
 
@@ -27,5 +27,10 @@ export async function refreshSession() {
 
 export async function logout() {
   await api.post("/api/auth/logout");
-  clearAccessToken();
+  clearAuthSession();
+}
+
+export async function fetchCurrentUser() {
+  const response = await api.get("/api/auth/me");
+  return response.data.data;
 }
