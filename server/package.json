@@ -18,7 +18,9 @@
     "helmet": "^8.2.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.3",
-    "validator": "^13.15.35"
+    "parse-torrent": "^11.0.21",
+    "validator": "^13.15.35",
+    "webtorrent": "^2.5.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.0"

@@ -26,6 +26,14 @@ const defaultEntries = [
     type: "system"
   },
   {
+    id: "magnet",
+    title: "磁力播放",
+    description: "输入磁力链接，通过本地服务器在线播放或下载。",
+    icon: "magnet-outline",
+    color: "#0f766e",
+    type: "system"
+  },
+  {
     id: "upload",
     title: "上传模块",
     description: "新增项目名称并从图标库中选择图标。",

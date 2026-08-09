@@ -9,6 +9,7 @@ import authRoutes from "./routes/authRoutes.js";
 import homeRoutes from "./routes/homeRoutes.js";
 import moduleRoutes from "./routes/moduleRoutes.js";
 import videoRoutes from "./routes/videoRoutes.js";
+import torrentRoutes from "./routes/torrentRoutes.js";
 import { scanVideoLibrary } from "./services/videoScanner.js";
 
 const app = express();
@@ -34,7 +35,8 @@ const corsOptions = env.corsOrigins.length
   : { origin: true, credentials: true };
 
 app.use(cors(corsOptions));
-app.use(express.json({ limit: "100kb" }));
+// torrent base64 可能较大
+app.use(express.json({ limit: "15mb" }));
 app.use(cookieParser());
 
 const isProduction = env.nodeEnv === "production";
@@ -89,6 +91,7 @@ app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/home", homeRoutes);
 app.use("/api/modules", moduleRoutes);
 app.use("/api/videos", videoRoutes);
+app.use("/api/torrents", torrentRoutes);
 
 app.use((error, req, res, next) => {
   console.error(error);

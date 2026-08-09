@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -14,6 +14,7 @@ import PrimaryButton from "../components/PrimaryButton";
 import SwipeBackContainer from "../components/SwipeBackContainer";
 import { fetchHomeEntries } from "../api/homeApi";
 import { logout } from "../api/authApi";
+import MagnetPlayer from "../components/MagnetPlayer";
 import VideoListScreen from "./VideoListScreen";
 import VideoPlayerScreen from "./VideoPlayerScreen";
 import { colors } from "../theme/colors";
@@ -51,6 +52,12 @@ export default function HomeScreen({ user, onLoggedOut }) {
       return;
     }
 
+    if (entry.id === "magnet") {
+      handleOpenMagnet();
+      return;
+    }
+
+
     Alert.alert(entry.title, "这个入口已经准备好,后续可以接具体页面。");
   };
 
@@ -85,6 +92,11 @@ export default function HomeScreen({ user, onLoggedOut }) {
     setRoute({ name: "videos" });
   }, []);
 
+  const handleOpenMagnet = useCallback(() => {
+    setRoute({ name: "magnet" });
+  }, []);
+
+
   const handleSelectVideo = useCallback((video) => {
     setRoute({ name: "video", id: video.id });
   }, []);
@@ -113,6 +125,11 @@ export default function HomeScreen({ user, onLoggedOut }) {
       />
     );
   }
+
+  if (route.name === "magnet") {
+    return <MagnetPlayer onBack={handleBackHome} />;
+  }
+
 
   return (
     <SafeAreaView style={styles.safeArea}>

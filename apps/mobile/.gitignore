@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+.env
+dist/
+dist-web-check/
+.expo-web-check/
+.expo-web-check2/
+.expo-web-check3/
+.expo-android-check/
+.expo-bundle-check/
+npm-debug.log*
+*.log
